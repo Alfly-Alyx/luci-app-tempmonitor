@@ -59,7 +59,9 @@ Les mêmes valeurs sont disponibles dans `/etc/config/tempmonitor`.
 La mémorisation de la période remplace uniquement l'action de la page
 **Statistiques → Graphiques**. Aucun fichier appartenant à
 `luci-app-statistics` n'est écrasé : la désinstallation de ce paquet restaure
-automatiquement la page d'origine.
+automatiquement la page d'origine. Elle supprime aussi l'entrée
+`luci_statistics.tempmonitor`, rétablit l'état précédent du greffon `exec` de
+collectd s'il n'est plus utilisé, puis redémarre `luci_statistics`.
 
 La vue Tempmonitor délègue son rendu à la vue installée par
 `luci-app-statistics`, puis ajoute uniquement la mémorisation. Elle bénéficie
