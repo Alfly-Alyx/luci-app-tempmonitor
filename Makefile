@@ -4,7 +4,8 @@ PKG_NAME:=luci-app-tempmonitor
 PKG_VERSION:=1.1.1
 PKG_RELEASE:=2
 
-PKG_LICENSE:=Apache-2.0
+PKG_LICENSE:=MIT
+PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Alexis
 
 LUCI_TITLE:=LuCI CPU and Wi-Fi Temperature Monitor
