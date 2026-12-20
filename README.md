@@ -1,80 +1,81 @@
 # luci-app-tempmonitor
 
-`luci-app-tempmonitor` collecte les températures du processeur et des puces
-Wi-Fi exposées par Linux dans `hwmon` ou `thermal_zone`, puis les envoie à
-`collectd`. Les courbes sont affichées dans **Statistiques → Graphiques →
-Températures**.
+**English** | [Français](README.fr.md)
 
-La vue des graphiques propose les périodes **2 heures**, **1 jour**, **1
-semaine**, **1 mois** et **1 an**. Le choix effectué avec « Afficher la période »
-est enregistré dans `luci_statistics.rrdtool.default_timespan` : il reste donc
-sélectionné après une déconnexion de LuCI ou un redémarrage du routeur. Cette
-correction s'applique à tous les graphiques de `luci-app-statistics`, pas
-uniquement aux températures.
+`luci-app-tempmonitor` collects the CPU and Wi-Fi chip temperatures exposed by
+Linux through `hwmon` or `thermal_zone`, then feeds them to `collectd`. The
+graphs are shown under **Statistics → Graphs → Temperatures**.
 
-Le paquet a été conçu pour le Banana Pi BPI-R3 (`mediatek/filogic`, OpenWrt
-25.12), mais ne contient aucune liste de chemins propre à cette carte. Il
-découvre les capteurs à chaque collecte et fonctionne donc aussi sur d'autres
-appareils OpenWrt qui exposent leurs températures via sysfs.
+The graph view offers the **2 hours**, **1 day**, **1 week**, **1 month** and
+**1 year** timespans. The choice made with "Display timespan" is stored in
+`luci_statistics.rrdtool.default_timespan`, so it stays selected after logging
+out of LuCI or rebooting the router. This fix applies to every
+`luci-app-statistics` graph, not only to temperatures.
 
-## Capteurs pris en charge
+The package was designed for the Banana Pi BPI-R3 (`mediatek/filogic`, OpenWrt
+25.12), but it contains no board-specific path list. It discovers the sensors
+at each collection run and therefore also works on other OpenWrt devices that
+expose their temperatures through sysfs.
 
-- CPU/SoC : noms `hwmon` ou zones thermiques contenant notamment `cpu`, `soc`,
-  `package`, `coretemp` ou `k10temp` ;
-- Wi-Fi : pilotes et noms contenant notamment `wifi`, `wlan`, `phy`, `mt76`,
-  `mt79`, `ath`, `iwlwifi`, `brcm` ou `rtl` ;
-- autres capteurs `hwmon` en option.
+The LuCI interface is available in English and French.
 
-Le collecteur utilise le type standard `temperature` de collectd. Il ne charge
-aucun module noyau, n'écrit pas dans sysfs et n'agit pas sur le contrôle
-thermique de l'appareil.
+## Supported sensors
 
-## Construction
+- CPU/SoC: `hwmon` names or thermal zones containing, among others, `cpu`,
+  `soc`, `package`, `coretemp` or `k10temp`;
+- Wi-Fi: drivers and names containing, among others, `wifi`, `wlan`, `phy`,
+  `mt76`, `mt79`, `ath`, `iwlwifi`, `brcm` or `rtl`;
+- other `hwmon` sensors, optionally.
 
-Copier le dépôt dans le SDK OpenWrt, par exemple sous
-`package/luci-app-tempmonitor`, puis lancer :
+The collector uses the standard collectd `temperature` type. It loads no kernel
+module, does not write to sysfs and does not act on the device's thermal
+control.
+
+## Building
+
+Copy the repository into the OpenWrt SDK, for example under
+`package/luci-app-tempmonitor`, then run:
 
 ```sh
 make menuconfig
-# sélectionner LuCI > Applications > luci-app-tempmonitor
+# select LuCI > Applications > luci-app-tempmonitor
 make package/luci-app-tempmonitor/compile V=s
 ```
 
-Le paquet produit est indépendant de l'architecture (`all`/`noarch`). Pour les
-versions OpenWrt utilisant `opkg`, la sortie est un `.ipk`; pour celles utilisant
-APK, la sortie est un `.apk`.
+The resulting package is architecture-independent (`all`/`noarch`). OpenWrt
+releases using `opkg` produce an `.ipk`; releases using APK produce an `.apk`.
 
-## Réglages
+## Settings
 
-La page **Statistiques → Températures** permet de régler :
+The **Statistics → Temperatures** page lets you set:
 
-- l'activation générale ;
-- la période de collecte (30 secondes par défaut) ;
-- la collecte CPU ;
-- la collecte Wi-Fi ;
-- la collecte facultative des autres capteurs `hwmon`.
+- global enable;
+- the collection interval (30 seconds by default);
+- CPU collection;
+- Wi-Fi collection;
+- optional collection of other `hwmon` sensors.
 
-Les mêmes valeurs sont disponibles dans `/etc/config/tempmonitor`.
+The same values are available in `/etc/config/tempmonitor`.
 
-La mémorisation de la période remplace uniquement l'action de la page
-**Statistiques → Graphiques**. Aucun fichier appartenant à
-`luci-app-statistics` n'est écrasé : la désinstallation de ce paquet restaure
-automatiquement la page d'origine. Elle supprime aussi l'entrée
-`luci_statistics.tempmonitor`, rétablit l'état précédent du greffon `exec` de
-collectd s'il n'est plus utilisé, puis redémarre `luci_statistics`.
+Timespan persistence only replaces the action of the **Statistics → Graphs**
+page. No file owned by `luci-app-statistics` is overwritten: uninstalling this
+package automatically restores the original page. Uninstalling also removes the
+`luci_statistics.tempmonitor` entry, restores the previous state of the
+collectd `exec` plugin if it is no longer used, then restarts
+`luci_statistics`.
 
-La vue Tempmonitor délègue son rendu à la vue installée par
-`luci-app-statistics`, puis ajoute uniquement la mémorisation. Elle bénéficie
-donc des mises à jour ordinaires de Statistics sans recopier son code.
+The Tempmonitor view delegates its rendering to the view installed by
+`luci-app-statistics`, then only adds persistence. It therefore benefits from
+regular Statistics updates without copying its code.
 
-## Diagnostic
+## Diagnostics
 
-Pour vérifier la découverte sans attendre collectd :
+To check sensor discovery without waiting for collectd:
 
 ```sh
 /usr/libexec/collectd/tempmonitor --once
 ```
 
-Chaque ligne `PUTVAL` correspond à une température trouvée. Après installation,
-les fichiers RRD sont créés à la première collecte dans le répertoire configuré
-par `luci-app-statistics` (généralement `/tmp/rrd`).
+Each `PUTVAL` line matches one temperature found. After installation, the RRD
+files are created at the first collection run in the directory configured by
+`luci-app-statistics` (usually `/tmp/rrd`).
