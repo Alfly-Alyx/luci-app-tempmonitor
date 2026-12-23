@@ -6,7 +6,7 @@ PKG_RELEASE:=2
 
 PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
-PKG_MAINTAINER:=Alexis
+PKG_MAINTAINER:=Alfly-Alyx
 
 LUCI_TITLE:=LuCI CPU and Wi-Fi Temperature Monitor
 LUCI_DESCRIPTION:=Collects CPU and Wi-Fi chip temperatures, displays them in LuCI Statistics and remembers the selected graph timespan.
